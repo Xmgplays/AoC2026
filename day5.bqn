@@ -2,22 +2,23 @@ filename ← {0 < ≠ •args? ⊑ •args; "day5.data"}
 
 _ToBase ← {𝕩=0?↕0;(𝕊⌊𝕩÷𝕗)∾𝕗|𝕩}
 _Replace ← {𝔽¨⌾((𝕨=𝕩)⊸/)𝕩}
-_AsBase ← {𝕗⊸×⊸+˜´⌽ 0 ∾ 𝕩}
+_FromBase ← {𝕗⊸×⊸+˜´⌽ 0 ∾ 𝕩}
 
 _Plain ← {𝕗+10×𝕩}
 _Mul ← {𝕗×𝕩}
 _Div ← {⌊𝕩÷𝕗}
-_ReplaceDigit_ ← {𝕩 = 0? 𝕘 ;10 _AsBase 𝕗 𝔾_Replace 10 _ToBase 𝕩}
-Oct ← {10 _AsBase 8 _ToBase 𝕩}
+_ReplaceDigit_ ← {𝕩 = 0? 𝕘 ;10 _FromBase 𝕗 𝔾_Replace 10 _ToBase 𝕩}
+Oct ← {10 _FromBase 8 _ToBase 𝕩}
 Bksp ← 10 _Div
 
 Parse ← {
-  𝕊 ⟨x⟩: (x - '0') _Plain;
-  𝕊 ⟨'/', x⟩: (x - '0') _Div;
-  𝕊 ⟨'*', x⟩: (x - '0') _Mul;
   𝕊 ⟨ a, '-', '>', b⟩: (a - '0') _ReplaceDigit_ (b - '0');
   𝕊 "oct": Oct;
-  𝕊 "bksp": Bksp
+  𝕊 "bksp": Bksp ;
+  𝕊 𝕩:
+    '/' = ⊑ 𝕩? (10 _FromBase 1 ↓ 𝕩 - '0')_Div;
+    '*' = ⊑ 𝕩? (10 _FromBase 1 ↓ 𝕩 - '0')_Mul;
+    (10 _FromBase 𝕩 - '0')_Plain
 }
 
 data ← Parse¨ (¬∘∊⟜"[] "/⊢)¨ 1 ↓ (+`∘=⟜'['⊔⊢) ⊑ •FLines filename
